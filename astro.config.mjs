@@ -7,15 +7,15 @@ import { satteri } from '@astrojs/markdown-satteri';
 /**
  * Where the site is served. This is the ONLY place the address lives.
  *
- * Now (repo "AhmadKarim.github.io" under the "ahmadkarim-dev" account):
- *   https://ahmadkarim-dev.github.io/AhmadKarim.github.io/
+ * Now (repo "ahmadkarim-dev.github.io" under the "ahmadkarim-dev" account, a user site at the root):
+ *   https://ahmadkarim-dev.github.io/
  *
- * If you rename the repo to "ahmadkarim-dev.github.io", the site moves to the root
- * (https://ahmadkarim-dev.github.io/): then set BASE to '/'.
- * With a custom domain: set SITE to it and BASE to '/'.
+ * If the site ever moves to a project repo (e.g. "portfolio"), it's served from a sub-folder:
+ * then set BASE to '/portfolio'.
+ * With a custom domain: set SITE to it and keep BASE at '/'.
  */
 const SITE = 'https://ahmadkarim-dev.github.io';
-const BASE = '/AhmadKarim.github.io';
+const BASE = '/';
 
 /** Prefixes root-relative links and images written inside Markdown ("/systems/x/", "/media/a.png") with BASE. */
 const prefix = BASE.replace(/\/+$/, '');

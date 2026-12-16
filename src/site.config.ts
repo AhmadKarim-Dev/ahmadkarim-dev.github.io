@@ -198,7 +198,7 @@ export const site = {
     /** Comments under articles via GitHub Discussions (giscus.app gives you these values). */
     comments: {
       enabled: false,
-      repo: '', // 'ahmadkarim-dev/AhmadKarim.github.io'
+      repo: '', // 'ahmadkarim-dev/ahmadkarim-dev.github.io'
       repoId: '',
       category: '',
       categoryId: '',
