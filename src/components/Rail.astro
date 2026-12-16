@@ -1,0 +1,235 @@
+---
+/**
+ * One row of cards that scrolls sideways: snaps to cards, works with touch, keyboard and trackpad.
+ * Any card works: put the cards in the default slot. Arrows are separate (RailControls with for={id}).
+ * Defaults come from `rail` in site.config.ts; props override them for one strip.
+ *
+ * Hooks for later effects:
+ *  - slot "overlay": drawn above the strip (position it yourself), e.g. a custom edge effect.
+ *  - events on the Rail element: "rail:change" (detail { atStart, atEnd, overflow }) after scrolling or resizing.
+ */
+import { site } from '../site.config';
+
+interface Props {
+  id: string;
+  /** Name of the strip for screen readers, e.g. the section title. */
+  label: string;
+  drag?: boolean;
+  autoScroll?: boolean;
+  /** Auto-scroll speed in pixels per second. */
+  speed?: number;
+  edgeFade?: boolean;
+  class?: string;
+}
+const cfg = site.rail;
+const {
+  id,
+  label,
+  drag = cfg.drag,
+  autoScroll = cfg.autoScroll,
+  speed = cfg.autoScrollSpeed,
+  edgeFade = cfg.edgeFade,
+  class: cls,
+} = Astro.props;
+const c = cfg.columns;
+const style = `--rail-cols-sm:${c.phone};--rail-cols-md:${c.tablet};--rail-cols-lg:${c.desktop};--rail-cols-xl:${c.wide}`;
+---
+<div
+  class:list={['rail', cls, { fade: edgeFade, auto: autoScroll }]}
+  id={id}
+  data-rail
+  data-drag={drag ? '' : undefined}
+  data-auto={autoScroll ? String(speed) : undefined}
+  style={style}
+>
+  <div class="rail-track" role="region" aria-label={label} tabindex="0">
+    <slot />
+  </div>
+  <slot name="overlay" />
+</div>
+
+<style>
+  .rail { position: relative; --rail-gap: 20px; --rail-cols: var(--rail-cols-sm); }
+  @media (min-width: 560px) { .rail { --rail-cols: var(--rail-cols-md); } }
+  @media (min-width: 860px) { .rail { --rail-cols: var(--rail-cols-lg); } }
+  @media (min-width: 1100px) { .rail { --rail-cols: var(--rail-cols-xl); } }
+
+  .rail-track {
+    position: relative;
+    display: flex; gap: var(--rail-gap);
+    overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scroll-behavior: smooth;
+    /* room for the card hover lift and the scrollbar */
+    padding-block: 6px 14px;
+    scrollbar-width: thin; scrollbar-color: var(--border-2) transparent;
+  }
+  .rail-track:focus-visible { outline-offset: 4px; }
+  .rail-track > :global(*) {
+    flex: 0 0 calc((100% - var(--rail-gap) * (var(--rail-cols) - 1)) / var(--rail-cols));
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  /* Edge fades: shown only on a side that has more cards */
+  .fade::before, .fade::after {
+    content: ''; position: absolute; top: 0; bottom: 14px; width: 56px; z-index: 1;
+    pointer-events: none; opacity: 0; transition: opacity 0.2s;
+  }
+  .fade::before { left: 0; background: linear-gradient(90deg, var(--bg), transparent); }
+  .fade::after { right: 0; background: linear-gradient(270deg, var(--bg), transparent); }
+  .fade[data-more-left]::before, .fade[data-more-right]::after { opacity: 1; }
+
+  /* Mouse drag */
+  .rail[data-drag] .rail-track { cursor: grab; }
+  .rail.dragging .rail-track { cursor: grabbing; scroll-snap-type: none; scroll-behavior: auto; user-select: none; }
+
+  /* Auto-scroll: no snapping, so pausing never jumps; arrows and drag still land on card edges */
+  .auto .rail-track { scroll-snap-type: none; }
+  .auto.auto-running .rail-track { scroll-behavior: auto; }
+
+  @media (prefers-reduced-motion: reduce) { .rail-track { scroll-behavior: auto; } }
+</style>
+
+<script>
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('[data-rail]').forEach((rail) => {
+    const track = rail.querySelector<HTMLElement>('.rail-track');
+    if (!track) return;
+    const controls = Array.from(document.querySelectorAll<HTMLElement>(`[data-rail-for="${rail.id}"]`));
+    const prevBtns = controls.flatMap((c) => Array.from(c.querySelectorAll<HTMLButtonElement>('[data-rail-prev]')));
+    const nextBtns = controls.flatMap((c) => Array.from(c.querySelectorAll<HTMLButtonElement>('[data-rail-next]')));
+
+    const maxScroll = () => track.scrollWidth - track.clientWidth;
+    let pauseUntil = 0;
+    const pause = (ms: number) => { pauseUntil = Math.max(pauseUntil, performance.now() + ms); };
+
+    // ── State: fades, arrows, change event ──
+    const update = () => {
+      const max = maxScroll();
+      const overflow = max > 2;
+      const atStart = track.scrollLeft <= 2;
+      const atEnd = track.scrollLeft >= max - 2;
+      rail.toggleAttribute('data-more-left', overflow && !atStart);
+      rail.toggleAttribute('data-more-right', overflow && !atEnd);
+      controls.forEach((c) => { c.hidden = !overflow; });
+      prevBtns.forEach((b) => b.toggleAttribute('data-off', atStart));
+      nextBtns.forEach((b) => b.toggleAttribute('data-off', atEnd));
+      rail.dispatchEvent(new CustomEvent('rail:change', { detail: { atStart, atEnd, overflow } }));
+    };
+    track.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(track);
+    update();
+
+    // Scrolls to the card edge nearest x (defaults to where the strip is now).
+    const snapToNearest = (x = track.scrollLeft) => {
+      let best = x;
+      let dist = Infinity;
+      for (const kid of Array.from(track.children) as HTMLElement[]) {
+        const d = Math.abs(kid.offsetLeft - x);
+        if (d < dist) { dist = d; best = kid.offsetLeft; }
+      }
+      track.scrollTo({ left: Math.min(best, maxScroll()), behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    };
+
+    // ── Arrows: move one screen of cards ──
+    const page = (dir: number) => {
+      pause(4000);
+      rail.classList.remove('auto-running');
+      snapToNearest(track.scrollLeft + dir * track.clientWidth);
+    };
+    prevBtns.forEach((b) => b.addEventListener('click', () => page(-1)));
+    nextBtns.forEach((b) => b.addEventListener('click', () => page(1)));
+
+    // ── Mouse drag (touch scrolls natively) ──
+    if (rail.hasAttribute('data-drag')) {
+      let down = false;
+      let moved = false;
+      let blockClick = false;
+      let startX = 0;
+      let startLeft = 0;
+
+      track.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        down = true; moved = false; startX = e.clientX; startLeft = track.scrollLeft;
+      });
+      track.addEventListener('pointermove', (e) => {
+        if (!down) return;
+        const dx = e.clientX - startX;
+        if (!moved && Math.abs(dx) > 5) {
+          moved = true;
+          rail.classList.add('dragging');
+          track.setPointerCapture(e.pointerId);
+        }
+        if (moved) track.scrollLeft = startLeft - dx;
+      });
+      const end = (e: PointerEvent) => {
+        if (!down) return;
+        down = false;
+        if (!moved) return;
+        if (track.hasPointerCapture(e.pointerId)) track.releasePointerCapture(e.pointerId);
+        rail.classList.remove('dragging');
+        pause(3000);
+        snapToNearest();
+        // The click that follows a drag must not open the card.
+        blockClick = true;
+        setTimeout(() => { blockClick = false; }, 0);
+      };
+      track.addEventListener('pointerup', end);
+      track.addEventListener('pointercancel', end);
+      track.addEventListener('click', (e) => { if (blockClick) { e.preventDefault(); e.stopPropagation(); } }, true);
+      track.addEventListener('dragstart', (e) => e.preventDefault());
+    }
+
+    // ── Auto-scroll ──
+    const speed = Number(rail.dataset.auto);
+    if (speed > 0 && !reduceMotion.matches) {
+      let hover = false;
+      let focus = false;
+      let onScreen = true;
+      let last = 0;
+      let pos = track.scrollLeft;
+      let endSince = 0;
+
+      rail.addEventListener('mouseenter', () => { hover = true; });
+      rail.addEventListener('mouseleave', () => { hover = false; });
+      rail.addEventListener('focusin', () => { focus = true; });
+      rail.addEventListener('focusout', () => { focus = false; });
+      track.addEventListener('touchstart', () => pause(5000), { passive: true });
+      track.addEventListener('wheel', () => pause(4000), { passive: true });
+      new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; }).observe(rail);
+
+      const tick = (t: number) => {
+        const dt = last ? Math.min((t - last) / 1000, 0.1) : 0;
+        last = t;
+        const max = maxScroll();
+        const run = max > 2 && onScreen && !hover && !focus && !document.hidden
+          && !rail.classList.contains('dragging') && t >= pauseUntil;
+        rail.classList.toggle('auto-running', run);
+
+        if (run) {
+          if (track.scrollLeft >= max - 1) {
+            // Wait a moment at the end, then rewind.
+            if (!endSince) endSince = t;
+            else if (t - endSince > 1500) {
+              endSince = 0;
+              rail.classList.remove('auto-running');
+              track.scrollTo({ left: 0, behavior: 'smooth' });
+              pos = 0;
+              pause(2000);
+            }
+          } else {
+            endSince = 0;
+            if (Math.abs(pos - track.scrollLeft) > 2) pos = track.scrollLeft; // the visitor scrolled
+            pos += speed * dt;
+            track.scrollLeft = pos;
+          }
+        } else {
+          pos = track.scrollLeft;
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  });
+</script>

@@ -1,18 +1,44 @@
 ---
 import type { HomeSection } from '../../site.config';
-import { getFeaturedSystems } from '../../lib/content';
+import { site } from '../../site.config';
+import { getFeaturedSystems, getSystemsFeaturedFirst } from '../../lib/content';
 import SectionHead from '../SectionHead.astro';
 import SystemCard from '../SystemCard.astro';
+import Rail from '../Rail.astro';
+import RailControls from '../RailControls.astro';
 import { url } from '../../lib/url';
 interface Props { section: HomeSection; index?: number }
 const { section, index } = Astro.props;
-const systems = await getFeaturedSystems(section.limit);
+const layout = section.layout ?? 'grid';
+// The strip has room for more than the featured few, so it shows every system (featured first).
+const systems = layout === 'rail' ? await getSystemsFeaturedFirst(section.limit) : await getFeaturedSystems(section.limit);
+const railId = 'home-systems-rail';
 ---
 {systems.length > 0 && (
   <section id="systems" class="container section">
-    <SectionHead label={section.label} index={index} title={section.title} moreHref={url('/systems/')} moreLabel="All systems" />
-    <div class="grid-cards">
-      {systems.map((s) => <SystemCard system={s} />)}
-    </div>
+    {layout === 'rail' ? (
+      <>
+        <SectionHead label={section.label} index={index} title={section.title}>
+          <div class="head-actions">
+            <a class="more" href={url('/systems/')}>All systems →</a>
+            {site.rail.arrows && <RailControls for={railId} label="systems" />}
+          </div>
+        </SectionHead>
+        <Rail id={railId} label={section.title ?? 'Systems'}>
+          {systems.map((s) => <SystemCard system={s} size="sm" />)}
+        </Rail>
+      </>
+    ) : (
+      <>
+        <SectionHead label={section.label} index={index} title={section.title} moreHref={url('/systems/')} moreLabel="All systems" />
+        <div class="grid-cards">
+          {systems.map((s) => <SystemCard system={s} />)}
+        </div>
+      </>
+    )}
   </section>
 )}
+
+<style>
+  .head-actions { display: flex; align-items: center; gap: 20px; }
+</style>

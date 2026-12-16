@@ -5,7 +5,7 @@ role: Senior Gameplay Programmer
 genre: 12-player arena shooter
 status: early-access
 # summary: One or two lines for the card.
-# cover: /games/spludge-wars.jpg
+cover: /games/spludge-wars.webp
 # trailer: YOUTUBE_ID
 links:
   - { label: Website, url: 'https://rektgames.io/' }

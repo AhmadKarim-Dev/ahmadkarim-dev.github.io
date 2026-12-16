@@ -22,6 +22,13 @@ export async function getFeaturedSystems(limit?: number): Promise<System[]> {
   return limit ? list.slice(0, limit) : list;
 }
 
+/** Every visible system, featured ones first (each group in `order`). For strips that show more than the featured few. */
+export async function getSystemsFeaturedFirst(limit?: number): Promise<System[]> {
+  const all = await getSystems();
+  const list = [...all.filter((s) => s.data.featured), ...all.filter((s) => !s.data.featured)];
+  return limit ? list.slice(0, limit) : list;
+}
+
 export async function getArticles(): Promise<Article[]> {
   const all = await getCollection('articles', visible);
   return all.sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0));

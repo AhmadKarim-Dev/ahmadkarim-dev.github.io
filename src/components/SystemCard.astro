@@ -5,14 +5,18 @@ import { TAGS, SOURCE } from '../taxonomy';
 import { site } from '../site.config';
 import { url } from '../lib/url';
 
-interface Props { system: System }
-const { system } = Astro.props;
+interface Props {
+  system: System;
+  /** 'sm' = compact card for strips (smaller text, two-line summary). */
+  size?: 'lg' | 'sm';
+}
+const { system, size = 'lg' } = Astro.props;
 const d = system.data;
 const thumb = d.video.thumbnail ? url(d.video.thumbnail) : (d.video.youtubeId ? youtubeThumb(d.video.youtubeId) : '');
 const src = SOURCE[d.source];
 const preview = site.features.hoverPreviews && d.preview ? url(d.preview) : '';
 ---
-<a href={url(`/systems/${system.id}/`)} class="sys card cut" data-filter-item data-tags={d.tags.join(' ')}>
+<a href={url(`/systems/${system.id}/`)} class:list={['sys card cut', { sm: size === 'sm' }]} draggable="false" data-filter-item data-tags={d.tags.join(' ')}>
   <div class="media">
     {thumb ? <img src={thumb} alt="" loading="lazy" decoding="async" /> : <div class="ph">Preview coming soon</div>}
     {preview && <video class="loop" src={preview} muted loop playsinline preload="none" aria-hidden="true"></video>}
@@ -40,6 +44,14 @@ const preview = site.features.hoverPreviews && d.preview ? url(d.preview) : '';
   .tags { font-size: 12px; color: var(--accent); text-transform: uppercase; }
   h3 { font-size: 24px; line-height: 1.2; font-weight: 600; }
   p { color: var(--muted); font-size: 15px; }
+
+  /* Compact size for strips */
+  .sm .body { padding: 14px 16px 18px; gap: 6px; }
+  .sm .tags { font-size: 11px; }
+  .sm h3 { font-size: 18px; }
+  .sm p { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .sm .badge { top: 8px; right: 8px; }
+  .sm .badge.draft { right: auto; left: 8px; }
 </style>
 
 <script>

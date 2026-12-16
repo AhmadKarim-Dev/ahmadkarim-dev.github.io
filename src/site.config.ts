@@ -22,6 +22,8 @@ export interface HomeSection {
   numbered?: boolean;
   /** Max items for list sections (systems, games, articles). */
   limit?: number;
+  /** Systems only for now: 'grid' = wrapping big cards, 'rail' = one row of small cards that scrolls sideways (settings in `rail` below). */
+  layout?: 'grid' | 'rail';
 }
 
 export const site = {
@@ -127,13 +129,30 @@ export const site = {
     freelanceLine: 'Also open to freelance work on gameplay systems, multiplayer and UI.',
   },
 
+  // ── Sideways-scrolling card strips (home systems with layout: 'rail') ──
+  rail: {
+    /** Cards visible at once per screen width. A decimal shows part of the next card, hinting there's more. */
+    columns: { wide: 4, desktop: 3, tablet: 2, phone: 1.15 },
+    /** Prev / next buttons beside the section title. They hide themselves when every card fits. */
+    arrows: true,
+    /** Fade on the side that still has cards to scroll to. */
+    edgeFade: true,
+    /** Drag the strip with the mouse. Touch screens always swipe. */
+    drag: true,
+    /** Scroll slowly on its own; pauses on hover, focus, touch or off-screen and rewinds at the end.
+     *  Always off for visitors whose system asks for reduced motion. */
+    autoScroll: false,
+    /** Auto-scroll speed in pixels per second. */
+    autoScrollSpeed: 30,
+  },
+
   // ── Home: section order, labels, on/off ────────────────────
   // Reorder this list to reorder the home page.
   home: {
     sections: [
       { id: 'hero', enabled: true },
       { id: 'skills', enabled: true },
-      { id: 'systems', enabled: true, label: 'SYSTEMS', title: 'Featured systems', numbered: true, limit: 3 },
+      { id: 'systems', enabled: true, label: 'SYSTEMS', title: 'Featured systems', numbered: true, limit: 12, layout: 'rail' },
       { id: 'studios', enabled: true, label: 'STUDIOS', title: "Studios I've worked with", numbered: true },
       { id: 'games', enabled: true, label: 'GAMES', title: "Games I've worked on", numbered: true, limit: 6 },
       { id: 'articles', enabled: true, label: 'ARTICLES', title: 'Problems solved & research', numbered: true, limit: 5 },

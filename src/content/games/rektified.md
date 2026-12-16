@@ -5,7 +5,7 @@ role: Senior Gameplay Programmer
 genre: Multiplayer roguelike
 status: in-development
 # summary: One or two lines for the card.
-# cover: /games/rektified.jpg
+cover: /games/rektified.webp
 links:
   - { label: Website, url: 'https://rektgames.io/' }
 tags: [networking]
