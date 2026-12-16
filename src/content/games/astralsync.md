@@ -25,9 +25,9 @@ AstralSync is a dark-fantasy anime action RPG with online multiplayer, in develo
 ## What I worked on
 
 - **Team lead and architecture:** lead the gameplay programming team, set the code architecture and review gameplay, UI and networking work.
-- **Ability framework:** built on the Gameplay Ability System, extended with custom calculations and data-driven ability sets so designers can build abilities without code.
+- **Ability framework:** built on the Gameplay Ability System, extended with additinal tasks and features to support more data driven abilities so game designers can balance/control abilities without code.
 - **Predicted movement:** custom movement modes on a custom Character Movement Component, predicted on the client and confirmed by the server.
-- **Networking:** multiplayer architecture and replication for gameplay systems.
+- **Networking:** multiplayer architecture and replication for gameplay systems, lag compensation in addition to prediction/rollback support.
 - **Reality switch:** the world can switch between two realities in multiplayer, and every object and character belongs to one reality or both. I solved the networking side so each player only sees and interacts with what exists in their reality, and switching stays in sync for everyone.
 - **HUD:** the in-game HUD for the player, enemies and the environment.
 - **Editor tools:** a custom plugin for managing and adjusting curve data, and environment tools for level design.

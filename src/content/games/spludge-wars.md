@@ -3,7 +3,7 @@ title: Spludge Wars
 studio: rekt
 role: Senior Gameplay Programmer
 genre: 12-player paintball arena shooter
-years: 2021 – 2026
+years: 2023 – 2026
 status: early-access
 summary: Competitive third-person paintball battles where players team up to split the rewards or go solo for the bigger payout.
 highlights:

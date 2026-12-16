@@ -3,7 +3,7 @@ title: Rektified
 studio: rekt
 role: Senior Gameplay Programmer
 genre: Co-op multiplayer roguelike
-years: 2021 – 2026
+years: 2025 – 2026
 status: in-development
 summary: Co-op roguelike adventure where your choices shape the world, with play-and-earn rewards.
 highlights:
