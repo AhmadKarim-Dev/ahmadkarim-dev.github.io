@@ -2,7 +2,9 @@
 import type { Game } from '../lib/content';
 import { gameSource, hasGamePage } from '../lib/content';
 import { STATUS, colorVar } from '../taxonomy';
+import { site } from '../site.config';
 import { url } from '../lib/url';
+import GameQuickView from './GameQuickView.astro';
 
 interface Props { game: Game }
 const { game } = Astro.props;
@@ -14,8 +16,16 @@ const badgeStyle = st.solid
 const meta = [gameSource(game), d.genre, d.years].filter(Boolean).join(' · ');
 const page = hasGamePage(game);
 const studioKey = d.studio ?? (d.client ? 'client' : 'freelance');
+const quick = site.features.gameQuickView;
+const highlights = site.features.gameHighlights ? d.highlights : [];
 ---
-<article class="game card cut" data-filter-item data-status={d.status} data-studio={studioKey}>
+<article
+  class:list={['game card cut', { quick }]}
+  data-filter-item
+  data-status={d.status}
+  data-studio={studioKey}
+  data-qv-card={quick ? game.id : undefined}
+>
   <div class="media">
     {d.cover ? (
       <img src={url(d.cover)} alt="" loading="lazy" decoding="async" />
@@ -26,21 +36,33 @@ const studioKey = d.studio ?? (d.client ? 'client' : 'freelance');
     {d.draft && <span class="badge draft">Draft</span>}
   </div>
   <div class="body">
-    <h3>{page ? <a href={url(`/games/${game.id}/`)}>{d.title}</a> : d.title}</h3>
+    <h3>
+      {quick ? (
+        <button type="button" class="qv-open" data-qv-open={game.id} aria-haspopup="dialog">{d.title}</button>
+      ) : page ? (
+        <a href={url(`/games/${game.id}/`)}>{d.title}</a>
+      ) : d.title}
+    </h3>
     <div class="mono meta">{meta}</div>
     <p class="role">{d.role}</p>
     {d.summary && <p class="sum">{d.summary}</p>}
-    {(d.links.length > 0 || page) && (
+    {highlights.length > 0 && (
+      <ul class="hl">{highlights.map((h) => <li>{h}</li>)}</ul>
+    )}
+    {(d.links.length > 0 || page || quick) && (
       <div class="links">
         {d.links.map((l) => <a href={l.url} target="_blank" rel="noopener" class="ext">{l.label} ↗</a>)}
-        {page && <a href={url(`/games/${game.id}/`)}>Details →</a>}
+        {quick ? (
+          <span class="qv-hint" aria-hidden="true">Quick view +</span>
+        ) : page && <a href={url(`/games/${game.id}/`)}>Details →</a>}
       </div>
     )}
   </div>
+  {quick && <GameQuickView game={game} />}
 </article>
 
 <style>
-  .game { display: flex; flex-direction: column; }
+  .game { display: flex; flex-direction: column; position: relative; }
   .media { position: relative; aspect-ratio: 16 / 9; background: var(--surface-2); overflow: hidden; }
   .media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .title-panel {
@@ -56,7 +78,28 @@ const studioKey = d.studio ?? (d.client ? 'client' : 'freelance');
   .meta { font-size: 12px; color: var(--dim); text-transform: uppercase; }
   .role { color: var(--text-2); font-size: 15px; font-weight: 500; }
   .sum { color: var(--muted); font-size: 15px; }
+  .hl { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .hl li { position: relative; padding-left: 18px; }
+  .hl li::before {
+    content: ''; position: absolute; left: 0; top: 0.5em; width: 7px; height: 8px;
+    background: var(--accent); clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
   .links { display: flex; flex-wrap: wrap; gap: 8px 16px; padding-top: 8px; margin-top: auto; font-weight: 600; font-size: 14px; }
   .links a { padding-block: 6px; }
   .links .ext { color: var(--accent); }
+
+  /* Quick view: the title button covers the whole card; real links sit above it */
+  .quick { transition: border-color 0.15s, transform 0.15s; }
+  .quick:hover { border-color: var(--accent); transform: translateY(-3px); }
+  .qv-open {
+    all: unset; cursor: pointer; font: inherit; color: var(--text);
+  }
+  .qv-open::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+  .qv-open:focus-visible { outline: none; }
+  /* the card's cut corners clip outlines, so focus shows as an inner ring */
+  .quick:has(.qv-open:focus-visible) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .quick:hover .qv-open { color: var(--accent); }
+  .quick .links a { position: relative; z-index: 2; }
+  .qv-hint { padding-block: 6px; color: var(--text-2); }
+  .quick:hover .qv-hint { color: var(--accent); }
 </style>

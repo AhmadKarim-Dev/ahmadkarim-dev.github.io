@@ -1,0 +1,288 @@
+---
+/**
+ * Quick-view popup for one game. Rendered inside its GameCard as a <template>;
+ * one shared <dialog> per page shows whichever game was opened.
+ *
+ * - Opens from the card's title button (the whole card is clickable).
+ * - Esc, the close button or a click outside closes it; the browser's Back button too.
+ * - Prev / next step through the visible cards of the same list (filters respected).
+ * - The address gets #game-<id>, so a link straight to a game's popup can be shared.
+ *
+ * Hooks for later effects:
+ *  - `quickViewExtra` in a game's front matter: a component from src/components/custom/ drawn in the popup.
+ *  - document events "quickview:open" / "quickview:close", detail { id, dialog }.
+ *  - the dialog has data-game="<id>" while open, for CSS per game.
+ */
+import { render, getEntries } from 'astro:content';
+import type { Game } from '../lib/content';
+import { gameSource, hasGamePage, getCustomComponent } from '../lib/content';
+import { STATUS, colorVar } from '../taxonomy';
+import { url } from '../lib/url';
+import { site } from '../site.config';
+
+interface Props { game: Game }
+const { game } = Astro.props;
+const d = game.data;
+const st = STATUS[d.status];
+const badgeStyle = st.solid
+  ? `background:${colorVar(st.color)};color:var(--on-accent);border-color:transparent`
+  : `color:${colorVar(st.color)}`;
+const meta = [gameSource(game), d.genre, d.years, d.platforms.join(', ')].filter(Boolean).join(' · ');
+const hasBody = !!game.body?.trim();
+/** Text with its own headings (## The game, ## What I worked on) shows them instead of the popup's label. */
+const bodyHasHeadings = /^#{1,6}\s/m.test(game.body ?? '');
+const { Content } = hasBody ? await render(game) : { Content: null };
+const systems = (await getEntries(d.systems)).filter((s) => import.meta.env.DEV || !s.data.draft);
+const page = hasGamePage(game);
+const Extra = getCustomComponent(d.quickViewExtra);
+const titleId = `qv-title-${game.id}`;
+const layout = site.features.gameQuickViewLayout;
+---
+<template data-qv-template={game.id} data-qv-title={titleId} data-qv-layout={layout}>
+  <div class:list={['qv', layout]}>
+    <div class="qv-media">
+      {d.cover ? (
+        <img src={url(d.cover)} alt={`${d.title} key art`} decoding="async" />
+      ) : (
+        <div class="qv-panel" aria-hidden="true"><span class="disp">{d.title}</span></div>
+      )}
+      <span class="badge qv-status" style={badgeStyle}>{st.label}</span>
+    </div>
+
+    <div class="qv-body">
+      <button type="button" class="qv-x" data-qv-close aria-label="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+      </button>
+
+      <h2 class="disp" id={titleId}>{d.title}</h2>
+      <div class="mono qv-meta">{meta}</div>
+      <p class="qv-role">{d.role}</p>
+
+      {hasBody && Content ? (
+        <section>
+          {!bodyHasHeadings && <div class="eyebrow qv-k">// What I worked on</div>}
+          <div class="prose qv-prose"><Content /></div>
+        </section>
+      ) : d.highlights.length > 0 && (
+        <section>
+          <div class="eyebrow qv-k">// What I worked on</div>
+          <ul class="qv-hl">{d.highlights.map((h) => <li>{h}</li>)}</ul>
+        </section>
+      )}
+
+      {systems.length > 0 && (
+        <section>
+          <div class="eyebrow qv-k">// Systems</div>
+          <div class="qv-tags">
+            {systems.map((s) => <a class="tag" href={url(`/systems/${s.id}/`)}>{s.data.title}</a>)}
+          </div>
+        </section>
+      )}
+
+      {Extra && <Extra game={game} />}
+
+      <div class="qv-foot">
+        <div class="qv-links">
+          {d.links.map((l) => <a href={l.url} target="_blank" rel="noopener">{l.label} ↗</a>)}
+          {page && <a href={url(`/games/${game.id}/`)}>Full page →</a>}
+        </div>
+        <div class="qv-nav">
+          <button type="button" class="qv-btn" data-qv-prev aria-label="Previous game">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" /></svg>
+          </button>
+          <button type="button" class="qv-btn" data-qv-next aria-label="Next game">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" /></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style>
+  .qv { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); min-height: 0; max-height: inherit; }
+  .qv-media { position: relative; background: var(--surface-2); min-height: 340px; }
+  .qv-media img, .qv-panel { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .qv-panel {
+    display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center;
+    background-color: #161a24; background-image: radial-gradient(#2a3040 1px, transparent 1px); background-size: 12px 12px;
+  }
+  .qv-panel span { font-size: 30px; font-weight: 700; color: #3a4152; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.1; }
+  .qv-status { position: absolute; top: 12px; left: 12px; }
+
+  .qv-body { position: relative; padding: 28px 28px 22px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; max-height: inherit; }
+  .qv-x {
+    position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--bg); border: 1px solid var(--border-3); color: var(--text); cursor: pointer;
+  }
+  .qv-x:hover { border-color: var(--accent); color: var(--accent); }
+  h2 { font-size: 30px; font-weight: 700; line-height: 1.15; padding-right: 44px; }
+  .qv-meta { font-size: 12px; color: var(--dim); text-transform: uppercase; }
+  .qv-role { color: var(--text-2); font-size: 15px; font-weight: 500; }
+  section { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .qv-k { font-size: 12px; }
+  .qv-prose { font-size: 15px; line-height: 1.65; gap: 12px; color: var(--muted); }
+  .qv-prose :global(h2) { font-size: 19px; margin-top: 6px; }
+  .qv-prose :global(h3) { font-size: 17px; margin-top: 4px; }
+  .qv-hl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 15px; }
+  .qv-hl li { position: relative; padding-left: 18px; }
+  .qv-hl li::before { content: ''; position: absolute; left: 0; top: 0.55em; width: 7px; height: 8px; background: var(--accent); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  .qv-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .qv-foot {
+    margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .qv-links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-weight: 600; font-size: 14px; }
+  .qv-links a { color: var(--accent); padding-block: 6px; }
+  .qv-nav { display: flex; gap: 8px; }
+  .qv-btn {
+    width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--surface); border: 1px solid var(--border-3); color: var(--text); cursor: pointer;
+  }
+  .qv-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .qv-btn[hidden] { display: none; }
+
+  /* Cover across the top */
+  .qv.top { grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
+  .qv.top .qv-media { min-height: 0; height: 320px; }
+  .qv.top .qv-body { overflow: visible; max-height: none; }
+
+  @media (max-width: 720px) {
+    .qv { grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
+    .qv .qv-media, .qv.top .qv-media { aspect-ratio: 16 / 9; min-height: 0; height: auto; }
+    .qv-body { overflow: visible; max-height: none; padding: 22px 20px 18px; }
+    h2 { font-size: 26px; }
+  }
+</style>
+
+<style is:global>
+  /* The one shared dialog (created by the script below). */
+  dialog.qv-dialog {
+    width: min(920px, calc(100vw - 32px)); max-height: min(640px, calc(100dvh - 48px));
+    padding: 0; margin: auto; overflow: hidden;
+    background: var(--surface); color: var(--text); border: 1px solid var(--border-3);
+    clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  }
+  dialog.qv-dialog[data-layout='top'] { width: min(780px, calc(100vw - 32px)); max-height: min(760px, calc(100dvh - 48px)); }
+  dialog.qv-dialog:focus { outline: none; }
+  dialog.qv-dialog > .qv { height: 100%; }
+  dialog.qv-dialog::backdrop { background: rgb(5 6 10 / 0.78); }
+  dialog.qv-dialog[open] { animation: qv-in 0.18s ease-out; }
+  @keyframes qv-in { from { opacity: 0; transform: translateY(8px) scale(0.985); } }
+  @media (prefers-reduced-motion: reduce) { dialog.qv-dialog[open] { animation: none; } }
+  html:has(dialog.qv-dialog[open]) { overflow: hidden; }
+</style>
+
+<script>
+  const HASH = '#game-';
+  let dialog: HTMLDialogElement | null = null;
+  let current: HTMLElement | null = null;
+  let pushed = false;
+
+  const idFromHash = () => (location.hash.startsWith(HASH) ? decodeURIComponent(location.hash.slice(HASH.length)) : '');
+  const cardOf = (id: string) => document.querySelector<HTMLElement>(`[data-qv-card="${CSS.escape(id)}"]`);
+
+  // Cards in the same list as this one, in page order, skipping ones hidden by filters.
+  function siblings(card: HTMLElement): HTMLElement[] {
+    const list = card.parentElement;
+    if (!list) return [card];
+    return Array.from(list.querySelectorAll<HTMLElement>(':scope > [data-qv-card]')).filter((c) => !c.hidden);
+  }
+
+  function ensureDialog(): HTMLDialogElement {
+    if (dialog) return dialog;
+    dialog = document.createElement('dialog');
+    dialog.className = 'qv-dialog';
+    dialog.tabIndex = -1;
+    document.body.append(dialog);
+    dialog.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      if (t === dialog) return close(); // click on the backdrop
+      if (t.closest('[data-qv-close]')) return close();
+      if (t.closest('[data-qv-prev]')) return step(-1);
+      if (t.closest('[data-qv-next]')) return step(1);
+    });
+    dialog.addEventListener('cancel', (e) => { e.preventDefault(); close(); }); // Esc
+    return dialog;
+  }
+
+  function fill(card: HTMLElement) {
+    const id = card.dataset.qvCard!;
+    const tpl = card.querySelector<HTMLTemplateElement>(`template[data-qv-template]`);
+    if (!tpl) return false;
+    const dlg = ensureDialog();
+    dlg.replaceChildren(tpl.content.cloneNode(true));
+    dlg.dataset.game = id;
+    dlg.dataset.layout = tpl.dataset.qvLayout ?? 'top';
+    dlg.setAttribute('aria-labelledby', tpl.dataset.qvTitle ?? '');
+    const list = siblings(card);
+    dlg.querySelectorAll<HTMLElement>('[data-qv-prev], [data-qv-next]').forEach((b) => { b.hidden = list.length < 2; });
+    current = card;
+    return true;
+  }
+
+  function open(card: HTMLElement, mode: 'push' | 'replace' | 'none' = 'push') {
+    if (!fill(card)) return;
+    const dlg = ensureDialog();
+    const id = card.dataset.qvCard!;
+    const href = location.pathname + location.search + HASH + id;
+    if (mode === 'push') { history.pushState({ qv: id }, '', href); pushed = true; }
+    else if (mode === 'replace') history.replaceState({ qv: id }, '', href);
+    if (!dlg.open) dlg.showModal();
+    dlg.focus(); // focus the popup itself; Tab then reaches the close button
+    dlg.querySelector('.qv')?.scrollTo(0, 0);
+    document.dispatchEvent(new CustomEvent('quickview:open', { detail: { id, dialog: dlg } }));
+  }
+
+  function hide() {
+    if (!dialog?.open) return;
+    const id = dialog.dataset.game;
+    dialog.close();
+    delete dialog.dataset.game;
+    const back = current?.querySelector<HTMLElement>('[data-qv-open]');
+    current = null;
+    back?.focus({ preventScroll: true });
+    document.dispatchEvent(new CustomEvent('quickview:close', { detail: { id, dialog } }));
+  }
+
+  // Close from the UI: undo our history entry if we added one, otherwise just clear the hash.
+  function close() {
+    if (pushed && history.state?.qv) { pushed = false; history.back(); return; } // popstate hides it
+    history.replaceState(null, '', location.pathname + location.search);
+    hide();
+  }
+
+  function step(dir: number) {
+    if (!current) return;
+    const list = siblings(current);
+    const i = list.indexOf(current);
+    const next = list[(i + dir + list.length) % list.length];
+    if (next && next !== current) open(next, 'replace');
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-qv-open]');
+    if (!btn) return;
+    const card = cardOf(btn.dataset.qvOpen!);
+    if (card) open(card);
+  });
+
+  // Back / forward, and in-page links to #game-<id> (those arrive here without our state).
+  window.addEventListener('popstate', (e) => {
+    const id = (e.state as { qv?: string } | null)?.qv ?? idFromHash();
+    const card = id ? cardOf(id) : null;
+    if (card) open(card, 'none');
+    else hide();
+  });
+
+  // A link straight to a popup: /games/#game-astralsync
+  const linked = idFromHash();
+  if (linked) {
+    const card = cardOf(linked);
+    if (card) {
+      card.scrollIntoView({ block: 'center' });
+      open(card, 'replace');
+    }
+  }
+</script>

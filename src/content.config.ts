@@ -94,6 +94,8 @@ const games = defineCollection({
     status: z.enum(STATUS_IDS),
     /** One or two lines for the card. */
     summary: z.string().optional(),
+    /** 2–3 short bullets on what you did, shown on the card (features.gameHighlights). */
+    highlights: z.array(z.string()).default([]),
     platforms: z.array(z.string()).default([]),
     /** Image in public/ (official key art or screenshot). Empty = title panel. */
     cover: z.string().optional(),
@@ -111,6 +113,8 @@ const games = defineCollection({
     /** Lower comes first. */
     order: z.number().default(100),
     customHero: z.string().optional(),
+    /** Optional component in src/components/custom/ drawn inside the quick-view popup (custom effects later). */
+    quickViewExtra: z.string().optional(),
     draft: z.boolean().default(false),
   }),
 });

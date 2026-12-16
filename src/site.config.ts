@@ -181,6 +181,12 @@ export const site = {
     hoverPreviews: true,
     /** Pages for games marked `page: true`. Off = every game is a card only. */
     gamePages: true,
+    /** Clicking a game card opens a quick-view popup (details, systems, links). Off = plain cards. */
+    gameQuickView: true,
+    /** Popup layout: 'top' = cover across the top (best for 16:9 art), 'side' = cover in a column on the left. Phones always stack. */
+    gameQuickViewLayout: 'top' as 'top' | 'side',
+    /** Show each game's `highlights` bullets on its card. */
+    gameHighlights: true,
     /** "On this page" list on articles. */
     toc: true,
     /** "N min read" on articles. */
