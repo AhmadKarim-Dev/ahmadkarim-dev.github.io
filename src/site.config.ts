@@ -37,7 +37,7 @@ export const site = {
   /** Picture shown when a link to the site is shared (LinkedIn, Discord, X). 1200×630, in public/.
    *  Pages with their own picture (a system's video thumbnail, a game's cover) use that instead. */
   ogImage: '/og.png',
-  ogImageAlt: 'Ahmad Abdelkarim, Programming Lead: gameplay systems designers can bend.',
+  ogImageAlt: 'Ahmad Abdelkarim, Programming Lead: multiplayer gameplay that feels instant.',
 
   // ── Theme ──────────────────────────────────────────────────
   theme: {
@@ -63,9 +63,9 @@ export const site = {
   // ── Home: hero ─────────────────────────────────────────────
   hero: {
     eyebrow: 'Programming Lead · UE5 / C++',
-    headline: 'Gameplay systems designers can bend.',
+    headline: 'Multiplayer gameplay that feels instant.',
     intro:
-      'Abilities, predicted movement, multiplayer networking and gameplay UI for action games. Each system below has a video breakdown, and the hard problems get their own write-up.',
+      'Client-predicted movement, GAS ability frameworks, networking and gameplay UI for online action games, from solo client projects to leading a studio team.',
     primaryButton: { label: 'Watch showreel', href: '#reel' },
     secondaryButton: { label: 'Read articles', href: '/articles/' },
     showreel: {
