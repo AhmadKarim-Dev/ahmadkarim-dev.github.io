@@ -22,7 +22,7 @@ glance:
 related: [animation-improvements]
 featured: true
 order: 3
-draft: true
+draft: false
 ---
 
 ## What it does
