@@ -37,16 +37,76 @@ Three quiet assists make the moves forgiving:
 ## How it's built
 
 1. Each mode owns its own movement, and modes never call into each other. One function handles every enter and exit, and one priority list decides which mode wins when several could start on the same frame.
-2. Everything the simulation reads travels with the move. Requests, timings and targets are part of the saved move, so the server and any replay after a correction work from the same values.
-3. Time windows are worked out inside the move. Coyote time has no timer: it compares saved times, so a replay reaches the same answer as the first run.
-4. The hook sends its point once. The client fires the shot and sends the hit point with that move, the server checks it, then both sides run the same pull.
-5. Wall checks run only when they can matter. Looking for a wall to climb, run on or vault costs traces for every player, on the client and the server, so they're skipped while the character has only just left the ground.
+2. The hook sends its point once. The client fires the shot and sends the hit point with that move, the server checks it, then both sides run the same pull.
+3. Wall checks run only when they can matter. Looking for a wall to climb, run on or vault costs traces for every player, on the client and the server, so they're skipped while the character has only just left the ground.
+
+## How each mode moves
+
+Each mode works out its own speed or position, then uses the engine's collision sweep to move the capsule. Long frames are split into smaller steps, so the result stays stable when the frame rate drops.
+
+| Mode | What drives it |
+|---|---|
+| Slide | Gravity along the slope adds speed. Friction and drag take it away, and input only turns or brakes |
+| Wall run | Speed moves steadily to the wall's target. Height comes from the run time: rise, hold, then fall |
+| Swing | A pendulum. Pushing with the motion pumps it, and the push fades as it nears the maximum angle |
+| Hook | The pull chases a target speed that grows with distance. The rope can only get shorter |
+| Grapple | Moves along a curve at a steady speed, and tracks a moving target |
+| Glide | Almost no gravity for a set time, then gravity builds up along a curve |
+
+Two of them in one line each:
+
+- **Slide:** `speed change = slope gravity − friction × floor flatness − drag × speed`
+- **Swing:** `angular acceleration = −(gravity ÷ rope length) × sin(angle) + pump`
+
+The swing stores an angle, not a position. The position is worked out from the angle and the rope length, so the rope never stretches.
+
+## What the saved move carries
+
+The client moves right away and keeps a record of each move. The server runs the same move, and if the two disagree, the client goes back and replays its moves from the corrected point. That only works when everything the move depends on is in the record.
+
+| Saved with the move | What it fixes |
+|---|---|
+| Requests to start or stop a mode | The server starts the mode on the same move as the client |
+| Wall run time | The server starts the run slightly later. On its own clock it also ended later, and the player jittered up and down |
+| Swing angle, speed and rope length | A replay carries on from the same point in the swing |
+| Dash and glide time | Both end on the same move on the client and the server |
+| Speed and gravity easing | A correction halfway through doesn't restart the ease |
+
+It also keeps the cost low. The engine merges similar moves to save bandwidth, and most of these values take one bit while they're not in use.
 
 > **Rule of thumb:** if two moves differ in any saved value, they must not be merged into one packet. Forgetting that is why a move can feel perfect at low ping and break at high ping.
 
 ## What a designer controls
 
-The feel of a surface lives in an asset on the wall or floor, not in code.
+More than 200 settings on the movement component, grouped by mode. These are the ones that change the feel most:
+
+| Mode | Settings |
+|---|---|
+| Vault | Ledge height range, reach, duration, arc height, and curves for the push over the ledge |
+| Climb | Speed, sprint multiplier, how fast it snaps and turns to the wall, climb jump force |
+| Wall run | Speed, gravity, hold time, time limit, corner angles, wall jump angle and force |
+| Slide | Entry boost, slope gravity, friction, drag, turn rate, braking |
+| Glide | Float time, gravity curve, top speed, air control |
+| Swing | Pump, brake, maximum angle, slowdown without input, release boost |
+| Grapple | Pull speed, arc height and side shift, push on arrival |
+| Hook | Shot distance and speed, pull strength, steering, how much speed is kept at the end |
+| Dash | Strength, speed curve, duration, turn rate, cooldown, and separate values for the air dash |
+
+Every mode also has the same extra block: acceleration, braking, gravity, which way the character faces, and how speed and gravity ease in and out. A value of -1 keeps the mode's own setting.
+
+**Slide:** slope gravity, friction and drag are the same three values as in the formula above.
+
+![Slide settings: entry speed and boost, maximum speed, slope gravity, friction, drag, turn rate and braking](/media/traversal/slide-settings-1.webp)
+![The rest of the slide settings: the shared movement block and the slide jump](/media/traversal/slide-settings-2.webp)
+
+**Hook:** the longest list, because a pull has a start, a middle and an end to tune. The optional curves and the rotation rate are left out here.
+
+![Hook settings for the pull, with the shared movement block open](/media/traversal/hook-settings-1.webp)
+![Hook settings for the shot, steering, rope and exit](/media/traversal/hook-settings-2.webp)
+
+### Surfaces
+
+The same mode can feel different on every wall or floor, because the surface has its own asset.
 
 | Surface | What the asset changes |
 |---|---|

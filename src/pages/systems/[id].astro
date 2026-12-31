@@ -58,7 +58,7 @@ const clips = d.clips.filter((c) => c.youtubeId || import.meta.env.DEV);
           <div class="clip-grid">
             {clips.map((c) => (
               <figure>
-                <YouTube id={c.youtubeId} title={c.caption} size="sm" />
+                <YouTube id={c.youtubeId} title={c.caption} size="md" />
                 <figcaption>{c.caption}</figcaption>
               </figure>
             ))}
@@ -114,9 +114,9 @@ const clips = d.clips.filter((c) => c.youtubeId || import.meta.env.DEV);
   .layout { padding-top: 56px; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start; }
   .main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 40px; }
   .clips { display: flex; flex-direction: column; gap: 16px; }
-  .clip-grid { display: flex; flex-wrap: wrap; gap: 16px; }
-  figure { flex: 1 1 220px; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
-  figcaption { font-size: 14px; color: var(--muted); }
+  .clip-grid { display: flex; flex-direction: column; gap: 36px; }
+  figure { min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  figcaption { font-size: 16px; color: var(--muted); }
   .glance { flex: 1 1 300px; min-width: 0; padding: 28px; display: flex; flex-direction: column; gap: 20px; }
   .gt { font-size: 20px; font-weight: 600; }
   dl { margin: 0; display: flex; flex-direction: column; gap: 14px; font-size: 15px; }

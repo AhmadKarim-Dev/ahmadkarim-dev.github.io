@@ -15,10 +15,13 @@ interface Props {
   size?: 'lg' | 'md' | 'sm';
 }
 const { id, title, thumbnail, badge, size = 'lg' } = Astro.props;
-const thumb = thumbnail ? url(thumbnail) : (id ? youtubeThumb(id) : '');
+const small = id ? youtubeThumb(id) : '';
+// YouTube's own thumbnail: the HD one, which only exists for HD videos (the script below falls back to the small one).
+const hd = !thumbnail && !!id && size !== 'sm';
+const thumb = thumbnail ? url(thumbnail) : (hd ? small.replace('hqdefault', 'maxresdefault') : small);
 ---
 <div class:list={['yt', size]} data-yt-id={id || undefined} data-yt-title={title}>
-  {thumb ? <img src={thumb} alt="" loading="lazy" decoding="async" /> : <div class="ph mono">Video coming soon</div>}
+  {thumb ? <img src={thumb} data-small={hd ? small : undefined} alt="" loading="lazy" decoding="async" /> : <div class="ph mono">Video coming soon</div>}
   {id && (
     <button type="button" class="play" aria-label={`Play video: ${title}`}>
       <Icon name="play" size={size === 'sm' ? 22 : 30} />
@@ -55,6 +58,19 @@ const thumb = thumbnail ? url(thumbnail) : (id ? youtubeThumb(id) : '');
     iframe.allowFullscreen = true;
     root.replaceChildren(iframe);
   }
+  // A missing HD thumbnail comes back as a 120 px grey placeholder: use the small one instead.
+  document.querySelectorAll<HTMLImageElement>('.yt img[data-small]').forEach((img) => {
+    const check = () => {
+      const small = img.dataset.small;
+      if (small && img.naturalWidth <= 120) {
+        delete img.dataset.small;
+        img.src = small;
+      }
+    };
+    if (img.complete && img.naturalWidth) check();
+    img.addEventListener('load', check);
+    img.addEventListener('error', check);
+  });
   document.querySelectorAll<HTMLElement>('.yt[data-yt-id]').forEach((root) => {
     root.querySelector('button.play')?.addEventListener('click', () => mount(root));
   });

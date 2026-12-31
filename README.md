@@ -128,6 +128,8 @@ draft: false
 2. ...
 ```
 
+Clips show one per row. Two images on consecutive lines in the text show side by side, and one under the other on a phone.
+
 The page lives at `/systems/my-system/`.
 
 ## Add a game

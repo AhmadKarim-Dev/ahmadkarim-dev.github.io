@@ -140,6 +140,9 @@ a.tag:hover { border-color: var(--accent); }
 .prose blockquote > * { margin: 0; }
 .prose blockquote > * + * { margin-top: 12px; }
 .prose img { border: 1px solid var(--border); }
+/* Two images on consecutive lines: side by side, one under the other on a phone. */
+.prose p:has(> img + img) { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; }
+.prose p:has(> img + img) > img { flex: 1 1 320px; min-width: 0; height: auto; }
 .prose hr { border: 0; border-top: 1px solid var(--border); }
 .prose table { border-collapse: collapse; width: 100%; font-size: 16px; display: block; overflow-x: auto; }
 .prose th, .prose td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
