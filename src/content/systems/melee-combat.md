@@ -19,7 +19,7 @@ glance:
   - { label: Swings, value: '176 attack montages' }
   - { label: Works with, value: 'GAS, Lyra' }
   - { label: Recorded at, value: '100–110 ms ping' }
-related: [animation-improvements]
+related: [client-authored-root-motion, root-motion-windows, predicted-combos, ability-input-queue, stepping-feet, fewer-lyra-animations]
 featured: true
 order: 3
 draft: false

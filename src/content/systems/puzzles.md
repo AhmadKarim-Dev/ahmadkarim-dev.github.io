@@ -16,7 +16,7 @@ glance:
   - { label: Networking, value: 'Runs on the server' }
   - { label: Works with, value: 'Quests, doors, lights, loot' }
   - { label: Recorded at, value: 'About 100 ms ping' }
-related: []
+related: [facts-system]
 featured: false
 order: 8
 draft: false

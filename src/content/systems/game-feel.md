@@ -13,7 +13,7 @@ glance:
   - { label: Networking, value: 'Shown at once for the attacker' }
   - { label: Used by, value: 'Player and enemy hits' }
   - { label: Recorded at, value: 'About 100 ms ping' }
-related: []
+related: [slow-motion-multiplayer, one-writer-per-state]
 featured: false
 order: 5
 draft: false

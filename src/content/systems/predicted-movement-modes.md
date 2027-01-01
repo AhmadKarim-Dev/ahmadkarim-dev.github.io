@@ -18,7 +18,7 @@ glance:
   - { label: Modes, value: '8 custom, plus dash and sprint' }
   - { label: Works with, value: 'GAS, Lyra' }
   - { label: Recorded at, value: '100–110 ms ping' }
-related: [cmc-movement-prediction]
+related: [cmc-movement-prediction, debugging-netcode, rope-swing-animation]
 featured: true
 order: 1
 draft: false

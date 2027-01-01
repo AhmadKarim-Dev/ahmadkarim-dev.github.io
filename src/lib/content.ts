@@ -31,7 +31,7 @@ export async function getSystemsFeaturedFirst(limit?: number): Promise<System[]>
 
 export async function getArticles(): Promise<Article[]> {
   const all = await getCollection('articles', visible);
-  return all.sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0));
+  return all.sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0) || a.data.order - b.data.order);
 }
 
 export function readingTime(body = ''): number {

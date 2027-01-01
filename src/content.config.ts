@@ -66,6 +66,8 @@ const articles = defineCollection({
       /** Articles with the same series name get previous / next links. */
       series: z.string().optional(),
       seriesOrder: z.number().optional(),
+      /** Order of articles with the same date: lower comes first. */
+      order: z.number().default(100),
       /** The system this article belongs to (file name without extension). */
       system: reference('systems').optional(),
       customHero: z.string().optional(),

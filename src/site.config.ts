@@ -50,10 +50,10 @@ export const site = {
   // ── Top navigation ─────────────────────────────────────────
   nav: [
     { label: 'About', href: '/#about' },
+    { label: 'Studios', href: '/#studios' },
     { label: 'Systems', href: '/systems/' },
     { label: 'Games', href: '/games/' },
     { label: 'Articles', href: '/articles/' },
-    { label: 'Studios', href: '/#studios' },
     { label: 'Contact', href: '/#contact' },
   ],
 
@@ -196,9 +196,9 @@ export const site = {
     sections: [
       { id: 'hero', enabled: true },
       { id: 'skills', enabled: true },
-      { id: 'systems', enabled: true, label: 'SYSTEMS', title: 'Featured systems', numbered: true, limit: 12, layout: 'rail' },
       { id: 'about', enabled: true, label: 'ABOUT', title: 'About me', numbered: true },
       { id: 'studios', enabled: true, label: 'STUDIOS', title: "Studios I've worked with", numbered: true },
+      { id: 'systems', enabled: true, label: 'SYSTEMS', title: 'Featured systems', numbered: true, limit: 12, layout: 'rail' },
       { id: 'games', enabled: true, label: 'GAMES', title: "Games I've worked on", numbered: true, limit: 6 },
       { id: 'articles', enabled: true, label: 'ARTICLES', title: 'Problems solved & research', numbered: true, limit: 5 },
       // CV preview section: off. The Resume button in the top bar opens the PDF instead.

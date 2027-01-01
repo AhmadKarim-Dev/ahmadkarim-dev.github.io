@@ -169,8 +169,9 @@ a.tag:hover { border-color: var(--accent); }
 /* Mermaid */
 .prose pre.mermaid, .prose .mermaid-frame {
   background: var(--surface) !important; border: 1px solid var(--border);
-  display: flex; justify-content: center; padding: 24px; overflow-x: auto;
+  padding: 24px; overflow-x: auto;
 }
+.prose .mermaid-frame .mermaid svg { display: block; margin-inline: auto; }
 
 /* System body: headings become mono labels, ordered lists get numbered rows */
 .prose.system-body h2 {

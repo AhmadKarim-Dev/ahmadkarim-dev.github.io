@@ -15,7 +15,7 @@ glance:
   - { label: Plugin, value: 'AGAS, made by me' }
   - { label: Works with, value: 'GAS, Lyra' }
   - { label: Recorded at, value: '100–120 ms ping' }
-related: [gas-aggregator-custom-calculations]
+related: [gas-aggregator-custom-calculations, gas-prediction, predicted-projectiles, damage-without-asc]
 featured: true
 order: 2
 draft: false

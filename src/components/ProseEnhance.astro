@@ -68,6 +68,7 @@ const useMermaid = site.features.mermaid && mermaid;
         signalTextColor: '#C9CEDA',
         noteBkgColor: '#191D28',
         noteTextColor: '#E8EAF0',
+        edgeLabelBackground: '#12151D',
         fontFamily: 'Inter, system-ui, sans-serif',
       },
     });
@@ -83,6 +84,12 @@ const useMermaid = site.features.mermaid && mermaid;
       targets.push(target);
     });
     await mermaid.run({ nodes: targets });
+    // Full size where it fits. On a narrow screen it shrinks a little, then scrolls, so the text stays readable.
+    targets.forEach((target) => {
+      const svg = target.querySelector('svg');
+      const width = svg?.viewBox.baseVal.width ?? 0;
+      if (svg && width) svg.style.minWidth = `${Math.round(Math.min(width, 900) * 0.75)}px`;
+    });
   }
   if (cfg?.dataset.mermaid === '1') drawMermaid();
 </script>
