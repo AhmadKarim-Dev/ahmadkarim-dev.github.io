@@ -6,6 +6,8 @@ video:
   youtubeId: 1KYtyzFlqgA                  # Chests and equipment
   thumbnail: /media/loot-inventory/cover.jpg
 preview: /media/loot-inventory/loop.mp4    # plays on card hover
+clips:
+  - { youtubeId: 4CZCQ4xJedI, caption: 'The same chest opened more than once. Its weapons are picked from a weighted loot table each time' }
 source: video-only
 glance:
   - { label: Engine, value: UE 5.7 }

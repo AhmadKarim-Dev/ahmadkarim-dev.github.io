@@ -6,6 +6,9 @@ video:
   youtubeId: H3XQnGAhdko                  # All 11 abilities
   thumbnail: /media/ability-framework/cover.jpg
 preview: /media/ability-framework/loop.mp4    # plays on card hover
+clips:
+  - { youtubeId: bLGuuc0QAGM, caption: 'Gravity Well pulls a group together, then Chain Strike jumps from one enemy to the next. All the cuts land together at the end' }
+  - { youtubeId: k4e8eJb-Uj0, caption: 'A timed counter against an attacking knight, then a rewind back along the player''s own path' }
 source: video-only
 glance:
   - { label: Engine, value: UE 5.7 }

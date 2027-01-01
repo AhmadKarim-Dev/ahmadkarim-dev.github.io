@@ -6,6 +6,9 @@ video:
   youtubeId: EJBVG-h8krw                  # Feedback layers
   thumbnail: /media/game-feel/cover.jpg
 preview: /media/game-feel/loop.mp4    # plays on card hover
+clips:
+  - { youtubeId: JhE6qgTY0Nc, caption: 'Time slows down when the last enemy of a fight falls' }
+  - { youtubeId: sc4dSNOeBm4, caption: 'The world reacts too. Grass moves with the wind and the player, and floors and water react to footsteps' }
 source: video-only
 glance:
   - { label: Engine, value: UE 5.7 }
