@@ -36,7 +36,7 @@ const clips = d.clips.filter((c) => c.youtubeId || import.meta.env.DEV);
       <h1>{d.title}</h1>
       <div class="tags">
         {d.tags.map((t) => <a class="tag" href={url(`/tags/${t}/`)}>{TAGS[t]}</a>)}
-        <span class:list={['tag', { solid: src.solid }]}>{src.label}</span>
+        {src.badge && <span class:list={['tag', { solid: src.solid }]}>{src.label}</span>}
         {d.draft && <span class="tag draft">Draft</span>}
       </div>
     </div>

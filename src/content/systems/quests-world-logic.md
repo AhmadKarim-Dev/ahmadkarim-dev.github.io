@@ -1,19 +1,16 @@
 ---
-title: Quests and world logic
-summary: Quests with choices, retries and events, and puzzles wired together in the level. Designers build both in the editor, and a debug view shows the connections while you play.
+title: Quests
+summary: Quests with more than one way through, checkpoints, and events that change the world while they run. Designers build the whole quest in one asset, without code.
 tags: [tools, networking]
 video:
   youtubeId: cFZ98x4yp08                  # Take back the core
   thumbnail: /media/quests-world-logic/cover.jpg
 preview: /media/quests-world-logic/loop.mp4    # plays on card hover
-clips:
-  - { youtubeId: HTOcnjvzh14, caption: 'The sealed vault: three puzzle wings, solved in any order. Each one breaks a seal on the door' }
-  - { youtubeId: MHacTM3Euvo, caption: 'The same puzzles with the debug view on. Lines show what drives what, and light up as signals pass' }
 source: video-only
 glance:
   - { label: Engine, value: UE 5.7 }
   - { label: Language, value: C++ }
-  - { label: Authoring, value: 'Data assets and level wiring' }
+  - { label: Authoring, value: 'One data asset per quest' }
   - { label: Networking, value: 'Runs on the server' }
   - { label: Works with, value: 'GAS, Lyra' }
   - { label: Recorded at, value: 'About 100 ms ping' }
@@ -25,7 +22,7 @@ draft: false
 
 ## What it does
 
-The quest in the main video is one asset. There are two ways into the outpost, taking the core shuts the gate and starts an alarm, the captain calls for help when he's losing, and the world changes once the core is back. If the player dies, the quest goes back to the last checkpoint and not to the start.
+The quest in the video is one asset. There are two ways into the outpost, taking the core shuts the gate and starts an alarm, the captain calls for help when he's losing, and the world changes once the core is back. If the player dies, the quest goes back to the last checkpoint and not to the start.
 
 ## How a quest is built
 
@@ -68,27 +65,3 @@ Quests, puzzles and doors don't know about each other. They share facts, which a
 So a puzzle can unlock a quest, or a quest can power a puzzle, without either one being changed.
 
 > **Rule of thumb:** save what is true, not what happened. "The door is open" still makes sense to someone who joined a minute ago. "Play the opening animation" doesn't.
-
-## How a puzzle is wired
-
-A puzzle is built from four kinds of pieces, connected in the level. Any actor can take one of these roles.
-
-| Piece | Role | In the vault |
-|---|---|---|
-| Activator | Sends a signal | Plates, dials, buttons |
-| Gate | Combines signals: all, any, none, exactly one, at least a number, or matching values | The two plates, the four dials, the three seals |
-| Sequencer | Waits for signals in the right order, and decides what a mistake does | Repeating the lamps |
-| Responder | Reacts | Platforms, lights, the door, the bridge |
-
-The editor draws the links of whatever is selected:
-
-![The first plate selected in the editor, with lines to the two platforms it moves](/media/quests-world-logic/wiring-editor-1.webp)
-![The lamp puzzle selected in the editor, with lines from each button to its lamp and to the sequencer, and from there to a seal](/media/quests-world-logic/wiring-editor-2.webp)
-
-## Seeing it work
-
-A puzzle that doesn't open is hard to debug by looking at it. The debug view draws the same links while the game runs, with the state written next to each piece:
-
-![The dial puzzle in the debug view. Labels show each dial's current and expected angle, and the door's gate has one of three inputs](/media/quests-world-logic/wiring-play.webp)
-
-Here each dial shows its angle next to the one it needs, and the gate above the door says one input out of three. It works on a client as well as on the server, so it also shows when the two disagree. A second command lists every piece and reports wiring mistakes, such as a gate that waits for more signals than it has.

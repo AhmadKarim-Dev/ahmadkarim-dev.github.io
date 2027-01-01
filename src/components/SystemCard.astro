@@ -20,7 +20,7 @@ const preview = site.features.hoverPreviews && d.preview ? url(d.preview) : '';
   <div class="media">
     {thumb ? <img src={thumb} alt="" loading="lazy" decoding="async" /> : <div class="ph">Preview coming soon</div>}
     {preview && <video class="loop" src={preview} muted loop playsinline preload="none" aria-hidden="true"></video>}
-    <span class:list={['badge', { solid: src.solid }]}>{src.label}</span>
+    {src.badge && <span class:list={['badge', { solid: src.solid }]}>{src.label}</span>}
     {d.draft && <span class="badge draft">Draft</span>}
   </div>
   <div class="body">

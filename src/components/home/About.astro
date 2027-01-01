@@ -1,0 +1,51 @@
+---
+import { site, type HomeSection } from '../../site.config';
+import SectionHead from '../SectionHead.astro';
+import { url } from '../../lib/url';
+import { publicAsset } from '../../lib/content';
+interface Props { section: HomeSection; index?: number }
+const { section, index } = Astro.props;
+const a = site.about;
+const photo = a.photo ? publicAsset(a.photo, 'about') : '';
+---
+<section id="about" class="container section">
+  <SectionHead label={section.label} index={index} title={section.title} />
+  <div class="layout">
+    <div class="intro">
+      {photo && <img src={url(photo)} alt={site.name} class="photo cut" loading="lazy" />}
+      {a.text.map((t) => <p>{t}</p>)}
+      {a.facts.length > 0 && (
+        <dl class="facts">
+          {a.facts.map((f) => (
+            <div><dt class="mono">{f.label}</dt><dd class="disp">{f.value}</dd></div>
+          ))}
+        </dl>
+      )}
+    </div>
+    <ul class="points">
+      {a.strengths.map((s) => (
+        <li class="card cut">
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+          {s.href && <a href={url(s.href)} class="mono">{s.linkLabel} →</a>}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .layout { display: flex; flex-wrap: wrap; gap: 40px 56px; }
+  .intro { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 18px; font-size: 17px; color: var(--text-2); }
+  .photo { width: 120px; height: 120px; object-fit: cover; }
+  .facts { margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 20px 36px; }
+  .facts div { display: flex; flex-direction: column-reverse; gap: 2px; }
+  dd { margin: 0; font-size: 34px; font-weight: 700; line-height: 1.1; color: var(--accent); }
+  dt { font-size: 12px; color: var(--muted); }
+  .points { flex: 2 1 520px; min-width: 0; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 20px; }
+  .points li { padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+  h3 { font-size: 20px; font-weight: 600; line-height: 1.25; }
+  .points p { color: var(--muted); font-size: 15px; }
+  .points a { margin-top: auto; padding-top: 6px; font-size: 13px; color: var(--accent); }
+  .points a:hover { text-decoration: underline; }
+</style>

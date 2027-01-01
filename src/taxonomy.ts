@@ -28,11 +28,11 @@ export const KINDS = {
 export type KindId = keyof typeof KINDS;
 export const KIND_IDS = Object.keys(KINDS) as [KindId, ...KindId[]];
 
-/** How a system's code can be seen. */
+/** How a system's code can be seen. `badge: false` = no badge on cards and page titles; the "At a glance" panel still says it. */
 export const SOURCE = {
-  public: { label: 'Public source', solid: true },
-  private: { label: 'Private', solid: false },
-  'video-only': { label: 'Video only', solid: false },
+  public: { label: 'Public source', solid: true, badge: true },
+  private: { label: 'Private', solid: false, badge: true },
+  'video-only': { label: 'Video only', solid: false, badge: false },
 } as const;
 
 export type SourceId = keyof typeof SOURCE;

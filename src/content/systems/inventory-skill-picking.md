@@ -1,7 +1,7 @@
 ---
 title: Loot and inventory
 summary: Chests with weighted loot, a bag, and quick bars for weapons, abilities and potions. The server owns every item, and items are built from small parts, so a new one needs no code.
-tags: [ui, lyra, networking]
+tags: [ui, networking]
 video:
   youtubeId: 1KYtyzFlqgA                  # Chests and equipment
   thumbnail: /media/loot-inventory/cover.jpg

@@ -8,7 +8,7 @@
  * An empty string ('') hides that item.
  */
 
-export type HomeSectionId = 'hero' | 'skills' | 'systems' | 'games' | 'articles' | 'studios' | 'cv' | 'contact';
+export type HomeSectionId = 'hero' | 'skills' | 'systems' | 'about' | 'games' | 'articles' | 'studios' | 'cv' | 'contact';
 
 export interface HomeSection {
   id: HomeSectionId;
@@ -49,6 +49,7 @@ export const site = {
 
   // ── Top navigation ─────────────────────────────────────────
   nav: [
+    { label: 'About', href: '/#about' },
     { label: 'Systems', href: '/systems/' },
     { label: 'Games', href: '/games/' },
     { label: 'Articles', href: '/articles/' },
@@ -90,6 +91,49 @@ export const site = {
       'Gameplay UI',
       'Animation programming',
     ],
+  },
+
+  // ── Home: about ────────────────────────────────────────────
+  about: {
+    /** One string = one paragraph. */
+    text: [
+      "I'm a gameplay programmer with more than seven years in Unreal Engine, and I lead a programming team. I build multiplayer action games, mostly the part players feel: movement, combat, abilities and the UI around them.",
+      'I also work with designers, artists and audio to decide how an idea should be built, from how the world reacts to the player to what has to run on the server.',
+    ],
+    /** Short numbers under the text. Empty list = hidden. */
+    facts: [
+      { value: '7+', label: 'years in Unreal' },
+      { value: 'Up to 4', label: 'programmers led' },
+    ],
+    /** Cards beside the text. `href` is the proof behind the claim; leave it empty for no link. */
+    strengths: [
+      {
+        title: 'Online play that feels instant',
+        text: 'Moves and abilities start on the player\'s machine, and the server checks them. The videos here were recorded with around 100 ms of ping.',
+        href: '/systems/predicted-movement-modes/',
+        linkLabel: 'Predicted traversal',
+      },
+      {
+        title: 'Tools designers can use alone',
+        text: 'Quests, enemy attacks, loot and targeting are data. Designers can add and tune content without waiting for a programmer.',
+        href: '/systems/quests-world-logic/',
+        linkLabel: 'Quests',
+      },
+      {
+        title: 'Systems made to grow',
+        text: 'I build the shared part once and keep it reusable. AGAS, my own plugin on top of the Gameplay Ability System, is the clearest example.',
+        href: '/systems/advanced-ability-framework/',
+        linkLabel: 'Ability framework',
+      },
+      {
+        title: 'Hard problems',
+        text: 'Desyncs, prediction bugs and performance. I measure first and fix the cause, and I change engine source when a project needs it.',
+        href: '/systems/melee-combat/',
+        linkLabel: 'Melee combat',
+      },
+    ],
+    /** Optional picture of you: a file name in public/about/ without the extension, or a full path. Empty = no picture. */
+    photo: '',
   },
 
   // ── Home: studios ──────────────────────────────────────────
@@ -153,6 +197,7 @@ export const site = {
       { id: 'hero', enabled: true },
       { id: 'skills', enabled: true },
       { id: 'systems', enabled: true, label: 'SYSTEMS', title: 'Featured systems', numbered: true, limit: 12, layout: 'rail' },
+      { id: 'about', enabled: true, label: 'ABOUT', title: 'About me', numbered: true },
       { id: 'studios', enabled: true, label: 'STUDIOS', title: "Studios I've worked with", numbered: true },
       { id: 'games', enabled: true, label: 'GAMES', title: "Games I've worked on", numbered: true, limit: 6 },
       { id: 'articles', enabled: true, label: 'ARTICLES', title: 'Problems solved & research', numbered: true, limit: 5 },
